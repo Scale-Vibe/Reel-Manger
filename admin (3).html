@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en" translate="no"><head><meta charset="UTF-8"><meta name="google" content="notranslate"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ScaleVibe admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1fb;color:#0b1330;font:14px/1.5 system-ui,sans-serif}
+aside{position:fixed;inset:0 auto 0 0;width:220px;background:#0b1330;color:#fff;padding:18px 12px;overflow:auto;z-index:3}aside b{font-size:17px;display:block;margin:0 8px 16px}
+nav button{display:flex;gap:10px;align-items:center;width:100%;background:none;color:#aeb8d8;margin-bottom:4px}nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,.btn{font:700 13px system-ui;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:#e3e8f8;color:#0b1330;text-decoration:none;display:inline-block;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}button:active{transform:scale(.94)}
+nav .on,.go{background:linear-gradient(100deg,#6a5cff,#2dd4a7);color:#fff}
+#app{margin-left:220px;padding:20px}header{display:flex;justify-content:space-between;align-items:center;max-width:680px}h1{font-size:24px;margin:0}main{max-width:680px;margin-top:16px}
+.card,details{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 10px 24px -18px #27307a66;animation:in .35s both}@keyframes in{from{opacity:0;transform:translateY(10px)}}summary{font-weight:700;cursor:pointer}
+label{display:block;font-weight:600;margin:10px 0 4px;overflow-wrap:anywhere}input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1.5px solid #dbe1f0;border-radius:11px;background:#fff}input[type=checkbox]{width:auto;margin-right:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#login{max-width:360px;margin:12vh auto}
+#site{display:none;width:360px;max-width:100%;height:700px;border:10px solid #05060a;border-radius:44px;box-shadow:0 0 0 2px #6d748c,0 30px 50px -20px #000a;background:#fff}
+#msg{position:fixed;right:16px;bottom:16px;background:#0b1330;color:#fff;border-radius:14px;padding:12px 18px;z-index:4}#msg:empty{display:none}
+@media(max-width:700px){aside{inset:auto 0 0 0;width:auto;padding:6px}aside b{display:none}nav{display:flex;overflow:auto}nav button{flex-direction:column;gap:2px;font-size:11px;width:auto;min-width:68px}#app{margin:0;padding:14px 14px 90px}#msg{bottom:84px}}
+</style></head><body>
+<form class="card" id="login"><h1>ScaleVibe admin</h1><label>Password</label><input id="key" type="password" autocomplete="current-password" required><div class="row"><button class="go">Sign in</button></div></form>
+<aside hidden><b>ScaleVibe</b><nav id="tabs"></nav></aside>
+<div id="app" hidden><header><h1 id="title"></h1><button class="go" id="save">Publish</button></header><main id="m"></main><iframe id="site" src="/Website/index.html?cms=1" title="Preview"></iframe></div><div id="msg" role="status"></div>
+<script>
+var $=function(i){return document.getElementById(i)},C,D,L,K,U='https://script.google.com/macros/s/AKfycbyFivyX238ll3i7jVTzQ7ykPTeNOKkc-IFvHAMJ-pJTISTE3NJKRcJDL3Hlwc_dlmmo7g/exec',rev,dirty=false;
+var tabs={text:['Text','M4 6h16M4 12h16M4 18h10'],img:['Images','M4 4h16v16H4zM4 16l5-5 6 6 3-3 2 2'],mocks:['Mockups','M7 2h10v20H7zM11 18h2'],plans:['Plans','M12 3 3 8l9 5 9-5zM3 14l9 5 9-5'],reels:['Reels','M4 4h16v16H4zM10 8l6 4-6 4z'],invites:['Invites','M3 6h18v12H3zM3 7l9 7 9-7'],menu:['Menu','M4 7h16M4 12h16M4 17h16'],leads:['Leads','M4 20c0-8 16-8 16 0M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8'],preview:['Preview','M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'],set:['Settings','M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2']};
+var names={g:'Type',n:'Name',p:'Price',note:'Short description',f:'Features, one per line',b:'Badge',t:'Title',d:'Description',k:'Style',u:'Link to page, video or image',type:'What to show',show:'Visible',yt:'YouTube Short ID',ig:'Instagram link',hook:'Headline',cap:'Caption',cta:'Button text',biz:'Business type',label:'Label',href:'Link'};
+var opts={g:['pkg','addon','reel'],k:['wed','open','party'],type:['link','video','image'],biz:['Restaurant / Food Stall','Clinic / Doctor','Tuition Center','Salon / Barbershop','Retail Store','Other Service']};
+var blank={mocks:{type:'link',t:'',d:'',u:'',show:true},plans:{g:'addon',n:'',p:'',note:'',f:[],b:'',show:true},reels:{n:'',hook:'',cap:'',cta:'',yt:'',ig:'',biz:'Other Service',show:true},invites:{k:'wed',t:'',d:'',u:''},menu:{label:'',href:'#'}};
+function el(t,p,x){var e=document.createElement(t);if(x!=null)e.textContent=x;p.appendChild(e);return e}
+function say(t){$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(function(){$('msg').textContent=''},4000)}
+function copy(o){return JSON.parse(JSON.stringify(o))}
+function api(b){b.pw=K;return fetch(U,{method:'POST',body:JSON.stringify(b)}).then(function(r){return r.json()}).then(function(j){if(j.error)throw Error(j.error);return j})}
+function field(p,label,o,k){var v=o[k],bool=typeof v==='boolean',list=Array.isArray(v),l=el('label',p,bool?null:label),i=el(opts[k]?'select':list||String(v).length>60?'textarea':'input',l);
+ if(opts[k])opts[k].forEach(function(x){el('option',i,x)});
+ if(bool){i.type='checkbox';i.checked=v;l.append(label)}else i.value=list?v.join('\n'):v;
+ i.oninput=function(){o[k]=bool?i.checked:list?i.value.split('\n'):i.value;dirty=true};return i}
+function btn(p,t,f){var b=el('button',p,t);b.type='button';b.onclick=f;return b}
+function pick(p,label,accept,done){var i=el('input',el('label',p,label));i.type='file';i.accept=accept;i.onchange=function(){if(i.files[0])done(i.files[0])}}
+function cloud(file,done){var n,p;try{n=localStorage.cln;p=localStorage.clp}catch(e){}if(!n||!p){say('Add your Cloudinary details in Settings first');return}
+ var f=new FormData();f.append('file',file);f.append('upload_preset',p);say('Uploading');
+ fetch('https://api.cloudinary.com/v1_1/'+encodeURIComponent(n)+'/auto/upload',{method:'POST',body:f}).then(function(r){return r.json()}).then(function(j){if(!j.secure_url)throw Error(j.error&&j.error.message);dirty=true;done(j.secure_url);say('Uploaded. Press Publish to show it.')}).catch(function(e){say('Upload failed: '+e.message)})}
+function upload(x,done){var html=/\.html?$/i.test(x.name),c;try{c=localStorage.cln&&localStorage.clp}catch(e){}
+ if(!html&&c){cloud(x,function(u){done(u,x.type.indexOf('video')===0?'video':'image')});return}
+ if(x.size>15e6){say('Keep Drive uploads under 15 MB, or add Cloudinary in Settings');return}
+ var r=new FileReader();r.onload=function(){say('Uploading');api({action:'upload',data:r.result.split(',')[1],mime:html?'text/html':x.type,name:x.name}).then(function(j){done(j.url,'link');say('Uploaded. Press Publish to show it.')}).catch(function(e){say('Upload failed: '+e.message)})};r.readAsDataURL(x)}
+function show(t){[].forEach.call($('tabs').children,function(b){b.classList.toggle('on',b.dataset.t===t)});var m=$('m');m.textContent='';$('title').textContent=tabs[t][0];$('site').style.display=t==='preview'?'block':'none';
+ var card=function(){var c=el('div',m);c.className='card';return c};
+ if(t==='preview'){$('site').contentWindow.SVCMS.apply(C);el('p',m,'Your unpublished changes, as visitors will see them.')}
+ else if(t==='text'){var s=el('input',m);s.placeholder='Search website text';var c=card();Object.keys(D.text).forEach(function(k){var o={v:C.text[k]!=null?C.text[k]:k};field(c,k,o,'v').addEventListener('input',function(){C.text[k]=o.v})});s.oninput=function(){[].forEach.call(c.children,function(l){l.hidden=(l.textContent+l.lastChild.value).toLowerCase().indexOf(s.value.toLowerCase())<0})}}
+ else if(t==='img'){D.img.forEach(function(src,i){var c=card(),p=el('img',c);p.height=56;p.src=C.img[i]||new URL(src,$('site').src).href;var f=field(c,'Image link',{v:C.img[i]||''},'v');f.addEventListener('input',function(){C.img[i]=f.value;p.src=f.value||src});pick(c,'Or upload','image/*',function(x){cloud(x,function(u){C.img[i]=u;show(t)})})})}
+ else if(t==='leads'){var q=el('input',m);q.placeholder='Search enquiries';var box=el('div',m);var draw=function(){box.textContent='';var list=L.filter(function(r){return Object.values(r).join(' ').toLowerCase().indexOf(q.value.toLowerCase())>-1});if(!list.length)el('p',box,'No enquiries to show.');
+   list.forEach(function(r){var c=el('div',box);c.className='card';el('b',c,r.name);el('div',c,r.business+', '+r.goal);el('small',c,new Date(r.time).toLocaleString());
+    var st=el('select',el('label',c,'Status'));['New','Contacted','Won','Lost'].concat(r.status).filter(function(v,i,a){return v&&a.indexOf(v)===i}).forEach(function(v){el('option',st,v)});st.value=r.status||'New';var note=el('input',el('label',c,'Note'));note.value=r.note||'';
+    st.onchange=note.onchange=function(){r.status=st.value;r.note=note.value;api({action:'lead_update',id:r.id,status:r.status,note:r.note}).then(function(){say('Saved')}).catch(function(e){say(e.message)})};
+    var w=el('div',c);w.className='row';var n=String(r.phone).replace(/\D/g,'');[['Call '+n,'tel:'+n],['WhatsApp','https://wa.me/'+(n.length===10?'91':'')+n]].forEach(function(x){var l=el('a',w,x[0]);l.className='btn';l.href=x[1];l.target='_blank';l.rel='noopener'})})};q.oninput=draw;draw();
+  btn(m,'Download CSV',function(){var k=['time','name','phone','business','goal','status','note'],a=el('a',document.body);a.href=URL.createObjectURL(new Blob([[k].concat(L.map(function(r){return k.map(function(x){return r[x]})})).map(function(r){return r.map(function(v){v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}).join(',')}).join('\n')],{type:'text/csv'}));a.download='enquiries.csv';a.click();a.remove()})}
+ else if(t==='set'){var c=card();el('b',c,'Sections');Object.keys(C.flags).forEach(function(k){C.flags[k]=!!C.flags[k];field(c,k.replace(/_/g,' '),C.flags,k)});D.sections.forEach(function(id){if(id==='pjh')return;var o={v:C.hide.indexOf(id)<0};field(c,'Show '+id+' section',o,'v').addEventListener('change',function(){C.hide=C.hide.filter(function(x){return x!==id});if(!o.v)C.hide.push(id)})});field(c,'Extra style (CSS)',C,'css');
+  c=card();el('b',c,'Cloudinary uploads (saved on this device only)');[['cln','Cloud name'],['clp','Unsigned upload preset']].forEach(function(x){var o={v:''};try{o.v=localStorage[x[0]]||''}catch(e){}var i=field(c,x[1],o,'v');i.addEventListener('input',function(){try{localStorage[x[0]]=i.value.trim()}catch(e){}})});
+  btn(card(),'Restore previous version',function(){if(confirm('Replace the live website with the previous publish?'))api({action:'restore',rev:rev}).then(function(){dirty=false;alert('Restored. Sign in again.');location.reload()}).catch(function(e){say(e.message)})})}
+ else{var a=C[t];a.forEach(function(o,i){var c=el('details',m);c.open=o===show.open;var h=el('summary',c,o.n||o.t||o.label||'New item');
+   Object.keys(blank[t]).forEach(function(k){if(o[k]==null)o[k]=copy(blank[t][k]);if(t==='mocks'&&k==='u'&&o.type==='html')return;var f=field(c,names[k],o,k);if(k==='type')f.onchange=function(){show.open=o;show(t)}});
+   if(t==='mocks')pick(c,'Upload HTML, video or image','.html,.htm,video/*,image/*',function(x){upload(x,function(u,type){o.u=u;o.type=type;dirty=true;show.open=o;show(t)})});
+   var r=el('div',c);r.className='row';var go=function(){dirty=true;show(t)};
+   btn(r,'Move up',function(){if(i){a.splice(i-1,0,a.splice(i,1)[0]);go()}});btn(r,'Move down',function(){a.splice(i+1,0,a.splice(i,1)[0]);go()});btn(r,'Duplicate',function(){var n=copy(o);delete n.id;a.splice(i+1,0,n);go()});btn(r,'Delete',function(){if(confirm('Delete this item?')){a.splice(i,1);go()}})});
+  btn(m,'Add item',function(){var o=copy(blank[t]);a.push(o);dirty=true;show.open=o;show(t)}).className='go'}}
+$('login').onsubmit=function(e){e.preventDefault();K=$('key').value;var w=$('site').contentWindow;if(!w.SVCMS){say($('site').contentDocument&&$('site').contentDocument.readyState==='complete'?'The website at /Website/ is not the new version. Upload the new index.html to the Website repo, wait 2 minutes, then reload this page.':'The website is still loading. Wait a few seconds and tap Sign in again.');return}
+ say('Signing in');api({action:'load'}).then(function(j){var c=j.content;D=copy(w.SVCMS.defaults());C=Object.assign(copy(D),c);C.text=c.text||{};C.img=c.img||{};if(c.oldInvites)C.invites=D.invites.concat(c.oldInvites);delete C.oldInvites;delete C.sections;L=j.leads;rev=j.rev;
+ $('login').hidden=true;$('app').hidden=false;document.querySelector('aside').hidden=false;
+ Object.keys(tabs).forEach(function(t){var b=btn($('tabs'),'',function(){show(t)});b.dataset.t=t;b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+tabs[t][1]+'"/></svg>';el('span',b,tabs[t][0])});show('mocks');say('Signed in')}).catch(function(e){say('Sign in failed: '+e.message)})};
+$('save').onclick=function(){var b=this;b.disabled=true;say('Publishing');api({action:'save',content:C,rev:rev}).then(function(j){rev=j.rev;if(j.reels)C.reels=j.reels;C.mocks=j.mocks;dirty=false;say('Published')}).catch(function(e){say('Not published: '+e.message)}).then(function(){b.disabled=false})};
+onbeforeunload=function(e){if(dirty){e.preventDefault();e.returnValue=''}};
+</script></body></html>
